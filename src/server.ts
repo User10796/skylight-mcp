@@ -15,11 +15,10 @@ import { registerMealTools } from "./tools/meals.js";
 import { registerPhotoTools } from "./tools/photos.js";
 
 /**
- * Create and configure the MCP server
+ * Build an MCP server with every tool registered. Logs in (once per process;
+ * the API client is a singleton) and detects Plus before registering tools.
  */
-export async function createServer(): Promise<{
-  start: () => Promise<void>;
-}> {
+export async function buildServer(): Promise<{ server: McpServer; hasPlus: boolean }> {
   // Validate configuration before starting
   loadConfig();
 
@@ -48,6 +47,16 @@ export async function createServer(): Promise<{
     registerPhotoTools(server);
   }
 
+  return { server, hasPlus };
+}
+
+/**
+ * Create the stdio MCP server (local use with Claude Code / Claude desktop)
+ */
+export async function createServer(): Promise<{
+  start: () => Promise<void>;
+}> {
+  const { server, hasPlus } = await buildServer();
   return {
     start: async () => {
       const transport = new StdioServerTransport();

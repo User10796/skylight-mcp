@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Remote hosting**: a Streamable HTTP endpoint (`src/http.ts`, Vercel function `api/mcp.js`) so the server can run in the cloud as a Claude custom connector. Requests must carry `MCP_ACCESS_TOKEN` in the URL path or a Bearer header. Login and Plus detection are cached per server instance.
+- Login now explains when Skylight requires accepting updated Terms of Service.
 - **Chore series tools**:
   - `get_chore_series` — lists recurring chores one row per series (with series ID, assignee, repeat rule, next dates) and flags one-off chores that were copied by hand.
   - `create_rotating_chore` — creates weekly rotations (e.g. two kids alternating weeks) as a handful of every-N-weeks series (`FREQ=WEEKLY;INTERVAL=N`), so a rotation is no longer one chore per week.

@@ -32,6 +32,7 @@ export class SkylightClient {
   private session: AuthResult | null = null;
   private loginPromise: Promise<AuthResult> | null = null;
   private subscriptionStatus: SubscriptionStatus = null;
+  private initialized = false;
 
   constructor(config?: Config) {
     this.config = config ?? getConfig();
@@ -252,11 +253,14 @@ export class SkylightClient {
    * Initialize the client (triggers login if using email/password auth)
    */
   async initialize(): Promise<void> {
+    // Remote mode builds a server per request: log in and probe Plus only once
+    if (this.initialized) return;
     if (usesEmailAuth(this.config)) {
       const session = await this.ensureSession();
       console.error(`Logged in as ${session.email}`);
     }
     this.subscriptionStatus = await this.detectSubscription();
+    this.initialized = true;
   }
 
   /**

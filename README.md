@@ -67,6 +67,16 @@ Then use in mcp.json:
 }
 ```
 
+#### Option 3: Host it in the cloud (Claude custom connector)
+
+Run the server on Vercel so it works from every Claude chat, on any device, without your computer.
+
+1. Import this repo into Vercel (it reads `vercel.json`; no framework preset needed).
+2. Set environment variables: `SKYLIGHT_EMAIL`, `SKYLIGHT_PASSWORD`, `SKYLIGHT_FRAME_ID`, `SKYLIGHT_TIMEZONE`, and `MCP_ACCESS_TOKEN` (a random string of 32+ characters, e.g. `openssl rand -hex 32`).
+3. Deploy, then add a custom connector in Claude (Settings → Connectors) with the URL `https://<your-project>.vercel.app/mcp/<MCP_ACCESS_TOKEN>`.
+
+Anyone with that URL can manage your Skylight, so treat it like a password. To revoke it, change `MCP_ACCESS_TOKEN` and redeploy. Requests without the right token get a 404.
+
 ### Instructions for AI
 
 Copy this into your AI's custom instructions or system prompt:

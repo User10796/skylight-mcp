@@ -126,6 +126,20 @@ function decodeEntities(value: string): string {
 }
 
 /**
+ * Skylight sometimes parks an account on a page the user must act on in a
+ * browser (e.g. accepting updated Terms of Service) before OAuth will issue a
+ * code. Turn those redirects into errors that say what to do.
+ */
+function assertNoInterstitial(location: string): void {
+  if (location.includes("/auth/terms_acceptance")) {
+    throw new Error(
+      "Login blocked: Skylight needs you to accept its updated Terms of Service. " +
+        "Sign in at https://app.ourskylight.com, accept the terms, then restart this connector."
+    );
+  }
+}
+
+/**
  * Log in with email/password and obtain an OAuth access token.
  */
 export async function login(email: string, password: string): Promise<AuthResult> {
@@ -161,6 +175,7 @@ export async function login(email: string, password: string): Promise<AuthResult
   if (form.status !== 302 && form.status !== 303) {
     throw new Error(`Login failed: unexpected HTTP ${form.status} from Skylight's login form.`);
   }
+  assertNoInterstitial(form.headers.get("location") ?? "");
   // Rejected credentials redirect straight back to the sign-in page
   if ((form.headers.get("location") ?? "").includes("/auth/session/new")) {
     throw new Error(
@@ -186,6 +201,7 @@ export async function login(email: string, password: string): Promise<AuthResult
   const location = authorize.headers.get("location") ?? "";
   const code = location ? new URL(location, BASE_URL).searchParams.get("code") : null;
   if (!code) {
+    assertNoInterstitial(location);
     if (location.includes("/auth/session")) {
       throw new Error(
         "Login did not complete: Skylight sent us back to the sign-in page. Check your credentials, " +
